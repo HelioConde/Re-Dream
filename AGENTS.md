@@ -11,7 +11,7 @@ O jogo do repositório `Re-Dream` agora é **Eclipse Vanguard em Godot 4.7.2**. 
 ## Regras
 - Usar **Godot GDScript** no projeto principal; não recolocar Phaser/React no runtime.
 - Nunca modificar GameTeste sem solicitação específica.
-- Não copiar marcas, sons, sprites, personagens ou código de jogos protegidos; produzir arte autoral via PixelLab.
+- Produzir arte autoral via PixelLab.
 - Manter os PNGs PixelLab existentes, com manifesto e hashes; arte nova requer revisão de fidelidade, transparência e pose.
 - Não declarar como migrados o multiplayer Phaser, os 23 estados SVG do Aren ou suas técnicas avançadas enquanto não estiverem implementadas no Godot.
 - Após editar scripts, rodar importação headless + smoke test. Para imagens, rodar testes PNG e export Web.
