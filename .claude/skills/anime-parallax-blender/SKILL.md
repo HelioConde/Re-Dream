@@ -31,14 +31,10 @@ ele não perder tempo.
 | O usuário tem | Caminho | Resultado |
 |---|---|---|
 | Só a ideia da cena | Camadas separadas pedidas ao ChatGPT (fluxo abaixo) | o mais limpo; aguenta movimento longo |
-| Uma ilustração pronta e quer o melhor resultado | **Decomposição**: planejar os elementos, pedir cada um completo ao ChatGPT com a ilustração anexada, limpar bordas e encaixar (`reference/cutting.md`, primeira seção) | igual ao de cima, fiel à ilustração |
-| Uma ilustração pronta e pressa | Recorte automático `split` (`reference/cutting.md`) | rápido; poucas camadas, movimento curto |
+| Uma ilustração pronta | Você recorta em camadas com `cut_layers.py split`, conferindo contra o gabarito de `reference/cutting.md`; depois o fluxo a partir do passo 5 | fiel à ilustração; movimento curto |
 
-Com ilustração pronta, o padrão é a decomposição. Uma camada só serve para
-parallax se estiver **completa**: as montanhas continuam por baixo das
-colinas, o chão existe sem os personagens em cima, cada personagem está
-sozinho e inteiro. Recorte puro não cria o que estava escondido; por isso o
-`split` é o atalho, não o destino.
+Imagens de exemplo que o usuário mostrar ("deveria ter ficado assim") são
+gabarito para avaliar e melhorar o seu recorte, não peças para montar a cena.
 
 ## Fluxo
 
@@ -162,10 +158,11 @@ Não use `--force` para entregar: ele existe para investigar.
 
 - `scripts/parallax_render.py` — monta a cena no Blender e renderiza.
 - `scripts/inspect_layers.py` — confere os PNGs e rascunha o `scene.json`.
-- `scripts/cut_layers.py` — limpa halo de borda (`defringe`), encaixa um
-  elemento na posição da ilustração (`align`), remove fundo de cor chapada
-  (`key`) e recorta uma ilustração automaticamente (`split`).
-- `reference/cutting.md` — como recortar, conferir o recorte e seus limites.
+- `scripts/cut_layers.py` — recorta uma ilustração em camadas (`split`),
+  remove fundo de cor chapada (`key`), limpa halo de borda (`defringe`) e
+  encaixa um elemento na posição da ilustração (`align`).
+- `reference/cutting.md` — o gabarito de um bom recorte, como recortar,
+  conferir e o que o recorte não alcança.
 - `reference/chatgpt-prompts.md` — o que pedir ao ChatGPT, em que ordem, e como
   pedir correções.
 - `reference/scene-spec.md` — todos os campos do `scene.json` e opções.
