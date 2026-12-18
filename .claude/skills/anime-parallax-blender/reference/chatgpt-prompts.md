@@ -94,19 +94,12 @@ personagem, mesma escala e posição na imagem, apenas [mudança da pose]".
 Consistência entre quadros é o ponto fraco desse caminho: 4 a 8 quadros
 simples funcionam melhor que movimentos complexos.
 
-## Imagem única com mapa de profundidade (alternativa)
+## Imagem única já pronta
 
-Quando o usuário tem uma ilustração pronta e não quer refazê-la em camadas,
-peça ao ChatGPT o mapa, anexando a ilustração:
-
-```
-Gere o mapa de profundidade desta imagem: mesma composição e mesmo tamanho,
-em tons de cinza, branco = mais perto da câmera, preto = mais longe.
-Sem contornos, sem textura, transições suaves.
-```
-
-O resultado é mais fraco que camadas separadas (as bordas dos objetos esticam)
-e só aguenta movimentos curtos de câmera.
+Quando o usuário tem uma ilustração pronta e quer parallax nela, não peça
+camadas novas: recorte-a (`reference/cutting.md`). O único pedido ao ChatGPT
+nesse caminho é a placa limpa (a mesma cena sem os personagens), opcional, e o
+prompt dela está lá.
 
 ## Conferir o que voltou
 
@@ -119,11 +112,11 @@ arquivo junto com o prompt. Use nomes que ordenem do fundo para a frente
 | O inspetor diz | O que pedir de novo ao ChatGPT |
 |---|---|
 | "FAKE painted checkerboard" | "O fundo veio com um xadrez desenhado. Gere de novo com transparência real (canal alfa), não um padrão xadrez." |
-| "white background" | "O fundo veio branco. Gere de novo com fundo transparente." |
+| "white background" | Não precisa pedir de novo: `cut_layers.py key` remove fundo de cor chapada. Se o recorte ficar ruim: "O fundo veio branco. Gere de novo com fundo transparente." |
 | "no transparency" (sem palpite de cor) | Abra a imagem, veja o que há no fundo e peça: "O fundo veio [cor/cenário]. Gere de novo a mesma imagem com fundo transparente de verdade (PNG com canal alfa)." |
 | "backmost layer has transparent pixels" | "O cenário de fundo precisa cobrir a imagem inteira, sem áreas transparentes." |
 | Elemento cortado na lateral sem ser faixa | "Gere de novo com o elemento inteiro dentro da imagem, sem encostar nas bordas." |
 | Estilo diferente do fundo | Reenviar o fundo como anexo e repetir "mesmo traço, mesma paleta, mesma direção de luz". |
 
-Não corrija a imagem por conta própria (recortar fundo, pintar borda, ampliar
-com preenchimento): peça a nova versão.
+Recortar você pode (`reference/cutting.md`). Pintar o que falta, redesenhar
+uma borda ou ampliar a cena com conteúdo novo, não: peça a nova versão.

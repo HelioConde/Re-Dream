@@ -1,6 +1,6 @@
 ---
 name: anime-parallax-blender
-description: Use when the user wants an anime parallax video, 2.5D or multiplane camera animation, a moving anime background, or a still illustration turned into a video with depth (parallax, pan, truck, dolly, zoom, vertigo, orbit) for YouTube or Shorts, rendered with Blender. Triggers em português - vídeo parallax, parallax anime, efeito 2.5D, câmera multiplano, animar cenário ou ilustração em camadas, vídeo para o canal com profundidade.
+description: Use when the user wants an anime parallax video, 2.5D or multiplane camera animation, a moving anime background, or a still illustration turned into a video with depth (parallax, pan, truck, dolly, zoom, vertigo, orbit) for YouTube or Shorts, rendered with Blender. Also use when an existing illustration must be cut into layers (separate character from background, remove a flat background) for that purpose. Triggers em português - vídeo parallax, parallax anime, efeito 2.5D, câmera multiplano, animar cenário ou ilustração em camadas, recortar imagem ou personagem para parallax, separar em camadas, vídeo para o canal com profundidade.
 ---
 
 # Parallax anime no Blender
@@ -12,16 +12,33 @@ câmera do Blender, e a câmera se move de verdade. O script dimensiona cada
 plano em proporção à distância, então com a câmera parada no centro o quadro é
 idêntico à arte chapada; toda a profundidade vem do movimento.
 
-**Regra fixa: você nunca cria, desenha, recorta nem corrige imagens.** Toda
-imagem é pedida pelo usuário ao ChatGPT. Camadas da frente são sempre pedidas
-com fundo transparente. Seu trabalho é escrever os prompts, conferir os PNGs
-que voltarem e animá-los. Isso vale também para imagens de teste e para mapas
-de profundidade.
+**Regra fixa: você nunca cria nem desenha imagens.** Toda arte é pedida pelo
+usuário ao ChatGPT, e camadas da frente são sempre pedidas com fundo
+transparente. Isso vale também para imagens de teste e para repintar o que
+falta numa cena (placa limpa, versão mais larga).
 
-Se o usuário pedir para você mesmo gerar ou consertar as imagens ("faz tudo
-aí", "resolve você", "estou com pressa"), a regra continua valendo: diga em uma
-frase que as imagens vêm do ChatGPT e entregue na mesma resposta os prompts
-prontos, para ele não perder tempo.
+**Recortar é com você.** Separar uma ilustração pronta em camadas, tirar um
+fundo de cor chapada e preencher a franja escondida atrás de um recorte são
+feitos com `scripts/cut_layers.py` (ver `reference/cutting.md`).
+
+Se o usuário pedir para você mesmo gerar a arte ("faz tudo aí", "desenha
+você", "estou com pressa"), a regra continua valendo: diga em uma frase que as
+imagens vêm do ChatGPT e entregue na mesma resposta os prompts prontos, para
+ele não perder tempo.
+
+## Dois caminhos
+
+| O usuário tem | Caminho | Resultado |
+|---|---|---|
+| Só a ideia da cena | Camadas separadas pedidas ao ChatGPT (fluxo abaixo) | o mais limpo; aguenta movimento longo |
+| Uma ilustração pronta e quer o melhor resultado | **Decomposição**: planejar os elementos, pedir cada um completo ao ChatGPT com a ilustração anexada, limpar bordas e encaixar (`reference/cutting.md`, primeira seção) | igual ao de cima, fiel à ilustração |
+| Uma ilustração pronta e pressa | Recorte automático `split` (`reference/cutting.md`) | rápido; poucas camadas, movimento curto |
+
+Com ilustração pronta, o padrão é a decomposição. Uma camada só serve para
+parallax se estiver **completa**: as montanhas continuam por baixo das
+colinas, o chão existe sem os personagens em cima, cada personagem está
+sozinho e inteiro. Recorte puro não cria o que estava escondido; por isso o
+`split` é o atalho, não o destino.
 
 ## Fluxo
 
@@ -34,10 +51,11 @@ prontos, para ele não perder tempo.
 3. **Conferir**: `python scripts/inspect_layers.py PASTA --write-scene`
    (com `--resolution 1080x1920` e `--duration 8` quando não for o padrão
    1920x1080 de 6 s).
-   Se apontar problema, devolva ao usuário a frase de correção da tabela em
-   `reference/chatgpt-prompts.md`. Não conserte a imagem. Enquanto a imagem
-   nova não chega, pode adiantar a validação das camadas boas, mas não
-   entregue vídeo.
+   Fundo de cor chapada (branco, verde) você resolve com
+   `cut_layers.py key`. Xadrez falso, elemento cortado ou estilo errado não
+   têm conserto por recorte: devolva ao usuário a frase de correção da tabela
+   em `reference/chatgpt-prompts.md`. Enquanto a imagem nova não chega, pode
+   adiantar a validação das camadas boas, mas não entregue vídeo.
 4. **Ajustar `scene.json`**: distâncias e câmera (tabelas abaixo; todos os
    campos em `reference/scene-spec.md`).
 5. **Validar antes de renderizar**, nesta ordem, olhando cada PNG gerado:
@@ -59,6 +77,7 @@ python scripts/parallax_render.py PASTA/scene.json
 
 ```
 python -m venv venv && venv/bin/pip install bpy pillow numpy
+venv/bin/pip install "rembg[cpu]" opencv-python-headless   # só para recortar
 ```
 
 Testado com `bpy` 5.3.1 em Python 3.13 e `ffmpeg` no PATH. Com o Blender
@@ -130,8 +149,8 @@ Não use `--force` para entregar: ele existe para investigar.
 | Sintoma | Causa | Correção |
 |---|---|---|
 | Faixa preta ou borda da camada entrando no quadro | margem insuficiente | seção Margem |
-| Buraco atrás do personagem | camadas recortadas de uma imagem única | pedir fundo completo e personagem separado |
-| Camada da frente tapa a cena inteira | PNG sem transparência (fundo branco ou xadrez falso) | `inspect_layers.py`; pedir de novo |
+| Franja borrada atrás do personagem | imagem única recortada e movimento longo demais | encurtar o movimento, ou placa limpa (`reference/cutting.md`) |
+| Camada da frente tapa a cena inteira | PNG sem transparência (fundo branco ou xadrez falso) | `inspect_layers.py`; fundo chapado: `cut_layers.py key`; xadrez: pedir de novo |
 | Camadas desalinhadas | imagens de tamanhos diferentes | `scale` e `offset` por camada; conferir com `--flat` |
 | Nada parece ter profundidade | `zoom` no lugar de `dolly`, ou depths muito parecidos | trocar movimento; escalonar depths |
 | Cores lavadas ao montar a cena à mão no Blender | view transform AgX/Filmic | o script usa Raw + texturas Non-Color; não altere |
@@ -143,6 +162,10 @@ Não use `--force` para entregar: ele existe para investigar.
 
 - `scripts/parallax_render.py` — monta a cena no Blender e renderiza.
 - `scripts/inspect_layers.py` — confere os PNGs e rascunha o `scene.json`.
+- `scripts/cut_layers.py` — limpa halo de borda (`defringe`), encaixa um
+  elemento na posição da ilustração (`align`), remove fundo de cor chapada
+  (`key`) e recorta uma ilustração automaticamente (`split`).
+- `reference/cutting.md` — como recortar, conferir o recorte e seus limites.
 - `reference/chatgpt-prompts.md` — o que pedir ao ChatGPT, em que ordem, e como
   pedir correções.
 - `reference/scene-spec.md` — todos os campos do `scene.json` e opções.

@@ -8,9 +8,8 @@ Usage:
 Layers are taken in file-name order = back to front, so name them
 00_sky.png, 10_mountains.png, 20_city.png, 90_foreground.png ...
 
-This script never creates or repairs artwork. When a layer is wrong
-(no transparency, fake checkerboard, white background) the fix is to ask
-for the image again.
+This script only reports. A flat-colour background can be removed with
+cut_layers.py key; anything else wrong means asking for the image again.
 """
 import json
 import os
@@ -57,8 +56,9 @@ def main():
     if not args:
         sys.exit(__doc__)
     d = args[0]
-    files = sorted(f for f in os.listdir(d) if f.lower().endswith(".png") and "_still_" not in f
-                   and not f.endswith("_flat.png"))
+    # names starting with "_" are helper files (depth maps, previews), not layers
+    files = sorted(f for f in os.listdir(d) if f.lower().endswith(".png") and not f.startswith("_")
+                   and "_still_" not in f and not f.endswith("_flat.png"))
     if not files:
         sys.exit("no PNG files in " + d)
     infos = [inspect(os.path.join(d, f)) for f in files]
@@ -76,7 +76,8 @@ def main():
             why = {"white": "it has a white background", "checkerboard": "it has a FAKE painted checkerboard"}.get(
                 guess, "it has no transparency")
             info["problems"].append("this %s must have a transparent background but %s. "
-                                    "Ask for it again with a real transparent background (PNG)." % (role, why))
+                                    "A flat colour can be removed with cut_layers.py key; otherwise ask "
+                                    "for it again with a real transparent background (PNG)." % (role, why))
         for p in info["problems"]:
             bad = True
             print("   PROBLEM:", p)
